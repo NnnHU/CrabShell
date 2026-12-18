@@ -713,7 +713,18 @@ fn hashes(rsa: bool) -> &'static [Option<HashAlg>] {
 }
 
 async fn with_agent(handle: &mut Handle<HostCheck>, user: &str) -> Result<Option<Option<russh::MethodSet>>, ConnectError> {
-    let Ok(mut agent) = AgentClient::connect_env().await else {
+    // Where the agent listens differs by system: SSH_AUTH_SOCK on Unix, and on Windows
+    // the OpenSSH agent's named pipe or Pageant. `dynamic` gives all of them one type.
+    #[cfg(unix)]
+    let agent = AgentClient::connect_env().await.map(|agent| agent.dynamic());
+    #[cfg(windows)]
+    let agent = match AgentClient::connect_named_pipe(r"\\.\pipe\openssh-ssh-agent").await {
+        Ok(agent) => Ok(agent.dynamic()),
+        Err(_) => AgentClient::connect_pageant().await.map(|agent| agent.dynamic()),
+    };
+    #[cfg(not(any(unix, windows)))]
+    let agent: Result<AgentClient<Box<dyn russh::keys::agent::client::AgentStream + Send + Unpin>>, ()> = Err(());
+    let Ok(mut agent) = agent else {
         return Ok(Some(None));
     };
     let Ok(identities) = agent.request_identities().await else {
