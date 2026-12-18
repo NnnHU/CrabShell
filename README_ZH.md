@@ -11,7 +11,7 @@
 
 ---
 
-**CrabShell（蟹壳）** 是一款使用 Rust 编写的轻量级跨平台终端仿真与双栏 SFTP 文件管理桌面软件。它拥有原创的蟹壳视觉识别、现代两层工作台布局、**6 套内置窗口皮肤**（包含默认 **Deep Sea 深海主题** 与中国风 **水墨宣纸 / 松烟夜墨** 皮肤）、完整的 SSH 端口转发与跳板机能力，并支持 `.xts` / `.xsh` 会话文件导入导出，方便从旧工具平滑迁移。
+**CrabShell（蟹壳）** 是一款使用 Rust 编写的轻量级跨平台终端仿真与双栏 SFTP 文件管理桌面软件。它拥有原创的蟹壳视觉识别、现代两层工作台布局、**6 套内置窗口皮肤**（包含默认 **Deep Sea 深海主题** 与中国风 **水墨宣纸 / 松烟夜墨** 皮肤）、完整的 SSH 端口转发与跳板机能力。
 
 ![CrabShell Deep Sea 默认界面](docs/window.png)
 
@@ -48,10 +48,10 @@
   - 内置 `Tools` 工具箱：一键导入 `~/.ssh/config`、**SSH 密钥生成器**（`Ed25519` / `ECDSA` / `RSA 4096`）、**`known_hosts` 主机密钥管理器**。
 - **双栏 SFTP 文件管理器**
   - 复用单连接缓存 `SftpSession` + 128 KB 分块流式传输；支持 `Ctrl`/`Shift` 多选、文件夹递归上传/下载/删除、同名冲突处理（`Resume` 断点续传 / `Overwrite` 覆盖 / `Cancel`）、`Name / Size / Modified / Perms` 列点击排序、`Hide .*` 隐藏文件切换、内联 `chmod` 权限修改、拖拽上传以及远程文件外部编辑保存后自动回传。
-- **安全存储与 `.xts` / `.xsh` 迁移兼容**
+- **安全存储与导入导出**
   - 会话与设置保存在 `~/.config/crabshell/`；密码与口令严格存入系统密钥链（GNOME Keyring / macOS Keychain / Windows 凭据管理器），绝不明文写入配置文件。
   - `File → Import…` / `Export…` 兼容 `.xts` 压缩包、`.xsh` 会话文件、`.qbl` 快捷命令与 CrabShell 原生 `.json`（导出自动写入 ZIP UTF-8 标志位 `0x0800`，确保中文会话名无损往返）。
-  - **迁移小贴士**：若从英文区域设置的 Windows 导出 `.xts` 时原文件本身出现 `???` 乱码，建议直接用 7-Zip 将原始 `Sessions` 文件夹打包为 UTF-8 `.zip`（改后缀为 `.xts`）再导入 CrabShell，即可完整保留全部中文名称。
+  - **导入小贴士**：若从英文区域设置的 Windows 导出 `.xts` 时原文件本身出现 `???` 乱码，建议直接用 7-Zip 将原始 `Sessions` 文件夹打包为 UTF-8 `.zip`（改后缀为 `.xts`）再导入 CrabShell，即可完整保留全部中文名称。
 
 ---
 
@@ -157,4 +157,4 @@ tools/sshd-test.sh stop
 ## 开源协议与免责声明
 
 - 本项目基于 [MIT License](LICENSE) 开源；内置 `JetBrains Mono` 字体遵循 [SIL Open Font License 1.1](app/assets/fonts/OFL.txt)。
-- **免责声明**：CrabShell 为独立开源项目，与 NetSarang Computer, Inc. 无任何关联、背书或赞助关系。Xshell 与 Xftp 为其各自所有者的注册商标；对 `.xts` / `.xsh` 文件格式的导入导出支持仅用于方便用户迁移自身数据。
+- **免责声明**：CrabShell 为独立开源项目。文中提及的第三方产品名称与商标归其各自所有者所有。

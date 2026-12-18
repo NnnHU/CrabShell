@@ -14,8 +14,7 @@
 CrabShell is a native desktop terminal emulator and dual-pane SFTP client written in Rust.
 It ships with a modern two-tier workbench layout, an original Crab-Shell emblem, **6 built-in
 window skins** (including **Deep Sea** and Chinese **Ink Wash / 水墨宣纸**), SSH port forwarding,
-jump hosts, multi-protocol support, and `.xts` / `.xsh` session import &amp; export for smooth
-migration.
+jump hosts, and multi-protocol support.
 
 ![CrabShell Deep Sea default window](docs/window.png)
 
@@ -52,9 +51,9 @@ migration.
   - Built-in `Tools` suite: import from `~/.ssh/config`, **SSH Key Generator** (`Ed25519` / `ECDSA` / `RSA 4096`), and **`known_hosts` Host Key Manager**.
 - **Dual-Pane SFTP File Manager**
   - Reuses a single cached SFTP session with 128 KB streaming chunks, `Ctrl`/`Shift` multi-select, recursive folder upload/download/delete, `Resume / Overwrite / Cancel` conflict handling, sortable `Name / Size / Modified / Perms` columns, `Hide .*` dotfiles toggle, inline `chmod` editor, drag-and-drop upload, and remote file editing with automatic re-upload on save.
-- **Session Storage &amp; `.xts` / `.xsh` Migration**
+- **Session Storage &amp; Import / Export**
   - Saved locally in `~/.config/crabshell/sessions.json` and `settings.json`; passwords and passphrases stay strictly in the OS keyring (GNOME Keyring, macOS Keychain, Windows Credential Manager).
-  - `File → Import…` / `Export…` supports `.xts` ZIP archives, `.xsh` session files, `.qbl` quick commands, and native `.json` bundles (with UTF-8 ZIP flag `0x0800`).
+  - `File → Import…` / `Export…` handles session archives (`.xts`), session files (`.xsh`), quick commands (`.qbl`), and native `.json` bundles (with UTF-8 ZIP flag `0x0800`).
 
 ---
 
@@ -143,7 +142,7 @@ tools/sshd-test.sh stop
 │   └── tests/ssh_local.rs      # Real local sshd integration test suite
 ├── app/                        # `crabshell` — native eframe/egui desktop application
 │   ├── assets/                 # Embedded Crab-Shell icon & JetBrains Mono fonts (OFL 1.1)
-│   └── src/                    # Workbench UI, 6 skins, SFTP panel, .xts/.xsh transfer, SSH tools
+│   └── src/                    # Workbench UI, 6 skins, SFTP panel, session import/export, SSH tools
 ├── docs/                       # Logo & screenshots
 └── tools/                      # Local sshd & X11/Xephyr verification helpers
 ```
@@ -160,4 +159,4 @@ tools/sshd-test.sh stop
 ## License &amp; Disclaimer
 
 - Licensed under the [MIT License](LICENSE). Bundled `JetBrains Mono` fonts are licensed under the [SIL Open Font License 1.1](app/assets/fonts/OFL.txt).
-- **Disclaimer:** CrabShell is an independent open-source project and is not affiliated with, endorsed by, or sponsored by NetSarang Computer, Inc. Xshell and Xftp are registered trademarks of their respective owners; `.xts` / `.xsh` import and export are provided solely for user data interoperability.
+- **Disclaimer:** CrabShell is an independent open-source project. Any third-party product names or trademarks mentioned belong to their respective owners.
