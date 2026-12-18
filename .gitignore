@@ -1,0 +1,38 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+
+# Sensitive session backups, exports, and SSH keys (never commit!)
+*.xts
+*.xsh
+*.qbl
+*.xfp
+*.key
+*.pem
+*.ppk
+id_ed25519*
+id_rsa*
+id_ecdsa*
+known_hosts
+sessions.json
+settings.json
+
+# Internal development notes, scratch captures, and local logs
+HANDOFF*.md
+NOTES*.md
+TODO.md
+*.xwd
+*.log
+*.bak
+*.backup
+*.orig
+.env
+.env.*
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/

@@ -1,0 +1,93 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: crabshell-linux-x86_64
+            ext: tar.gz
+            bin: crabshell
+          - os: macos-latest
+            artifact: crabshell-macos-arm64
+            ext: tar.gz
+            bin: crabshell
+          - os: windows-latest
+            artifact: crabshell-windows-x86_64
+            ext: zip
+            bin: crabshell.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      # eframe's windowing and OpenGL need these to link on Linux.
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxkbcommon-dev libwayland-dev libx11-dev libx11-xcb-dev libxcb1-dev \
+            libgl1-mesa-dev libegl1-mesa-dev libssl-dev pkg-config
+
+      - name: Check, test, and build
+        run: |
+          cargo check --release --workspace
+          cargo test --release --workspace
+          cargo build --release --workspace
+
+      - name: Package binary (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p dist/${{ matrix.artifact }}
+          cp target/release/${{ matrix.bin }} README.md README_ZH.md LICENSE dist/${{ matrix.artifact }}/
+          tar -C dist -czf dist/${{ matrix.artifact }}.tar.gz ${{ matrix.artifact }}
+
+      - name: Package binary (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $dir = "dist\${{ matrix.artifact }}"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          Copy-Item "target\release\${{ matrix.bin }}", "README.md", "README_ZH.md", "LICENSE" -Destination $dir
+          Compress-Archive -Path "$dir\*" -DestinationPath "dist\${{ matrix.artifact }}.zip"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/${{ matrix.artifact }}.${{ matrix.ext }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          gh release create "$TAG" dist/* \
+            --title "CrabShell $TAG" \
+            --generate-notes

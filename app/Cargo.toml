@@ -1,0 +1,28 @@
+[package]
+name = "crabshell"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "crabshell"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "0.38", features = ["glow"] }
+# egui's own search of the system fonts, asked after ours.
+egui_system_font_provider = "0.38"
+env_logger = "0.11"
+# System fonts are mapped into memory, not read.
+memmap2 = "0.9"
+# The user's language decides which of the system fonts they get.
+sys-locale = "0.3"
+# Passwords in the system keychain, never in a file.
+keyring = "4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+crc32fast = "1"
+flate2 = "1"
+png = "0.18"
+regex = "1"
+dirs = "5"
+crabcore = { path = "../core" }
